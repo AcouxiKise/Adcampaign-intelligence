@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0713">
+<title>JECO'S Marketing System</title>
+<style>
+:root{--bg:#0b0713;--panel:#171024;--line:#352447;--txt:#f7f1ff;--muted:#b6a8c8;--accent:#b78aff;--accent2:#9255df;--good:#7be0b0;--warn:#f2c27b;--bad:#ff8f8f;--info:#9cc4ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,rgba(123,65,190,.18),transparent 38%),var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#120a20,#0d0816);border-right:1px solid #38234e;padding:20px 14px;position:sticky;top:0;height:100vh}
+.brand-logo{display:block;width:100%;max-width:180px;height:72px;object-fit:contain;object-position:left center;margin:0 0 22px}
+.nav button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:9px;background:none;color:#c8b8da;margin:4px 0;cursor:pointer;font-size:14px}
+.nav button.active,.nav button:hover{background:linear-gradient(90deg,#382052,#241433);color:#fff;box-shadow:inset 3px 0 var(--accent)}
+.side .hint{color:#7d6c93;font-size:11px;margin-top:24px;padding:0 8px}
+.main{padding:28px;max-width:1350px;width:100%;margin:auto}
+h1{margin:0 0 4px;font-size:28px}h2{font-size:17px;margin:0}h3{margin:0 0 10px;font-size:15px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.view{display:none}.view.active{display:block}
+.card{background:linear-gradient(145deg,#1d142b,#130d1d);border:1px solid #38264c;border-radius:14px;padding:18px;min-width:0}
+.grid{display:grid;gap:14px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.section{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+.btn{background:#291a3a;color:var(--txt);border:1px solid #4a3262;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650;font-size:13px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,#b78aff,#9255df);color:#170c24;border-color:#b78aff}
+.btn.danger{color:var(--bad)}.btn.sm{padding:5px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field label{display:block;color:#c9b9dc;font-size:12px;margin:0 0 5px}
+input,select,textarea{width:100%;padding:9px 10px;background:#100a19;color:#fff;border:1px solid #49335e;border-radius:8px;font:inherit}
+textarea{min-height:60px}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.span2{grid-column:span 2}.span4{grid-column:span 4}
+/* upload */
+.drop{display:block;border:2px dashed #5a3e7a;border-radius:14px;padding:30px;text-align:center;cursor:pointer;transition:.15s;background:#140c20}
+.drop:hover,.drop.over{border-color:var(--accent);background:#1b1129}
+.drop b{font-size:17px;display:block;margin-bottom:6px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:#120b1d;border:1px solid #38264c;border-radius:11px;padding:12px}
+.kpi small{color:var(--muted);display:block;font-size:12px}.kpi b{display:block;font-size:20px;margin:3px 0}
+.delta{font-size:11px;color:var(--muted)}.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.score{display:flex;gap:18px;align-items:center}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring div{width:74px;height:74px;border-radius:50%;background:#150d22;display:grid;place-items:center;font-size:26px;font-weight:800}
+/* actions */
+.act{border:1px solid #3a2850;border-left-width:4px;border-radius:10px;padding:12px 14px;margin:9px 0;background:#181024}
+.act.urgent{border-left-color:var(--bad)}.act.improve{border-left-color:var(--warn)}.act.win{border-left-color:var(--good)}.act.info{border-left-color:var(--info)}
+.act .tag{font-size:10px;font-weight:800;letter-spacing:1px;margin-right:6px}
+.act.urgent .tag{color:var(--bad)}.act.improve .tag{color:var(--warn)}.act.win .tag{color:var(--good)}.act.info .tag{color:var(--info)}
+.act p{margin:5px 0 0;color:#d8cbe8;font-size:13px}.act p.do{color:#fff}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+th{color:#b9a7cf;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.b-scale{background:#123a2b;color:var(--good)}.b-keep{background:#1d2a44;color:var(--info)}.b-fix{background:#3d2f12;color:var(--warn)}.b-pause{background:#431a1f;color:var(--bad)}.b-early{background:#2a2235;color:var(--muted)}.b-viral{background:#4a1d3f;color:#ff9be0}
+.report{white-space:pre-wrap;background:#100a19;border:1px solid #3a2850;padding:14px;border-radius:9px;font-size:13px;line-height:1.55}
+.notice{background:#241735;border-left:3px solid #a875ef;padding:11px 13px;border-radius:0 8px 8px 0;color:#e4d5f5;font-size:12.5px;margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:26px}
+.chart svg{width:100%;height:auto;display:block}
+#tip{position:fixed;pointer-events:none;background:#241735;border:1px solid #5a3e7a;color:#fff;padding:6px 9px;border-radius:7px;font-size:12px;display:none;z-index:9;white-space:nowrap}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.link{display:block;background:#140c20;border:1px solid #3a2850;border-radius:11px;padding:12px;text-decoration:none;color:var(--txt)}
+.link:hover{border-color:var(--accent)}.link b{display:block;margin-bottom:3px}.link span{color:var(--muted);font-size:12px}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vid{background:#140c20;border:1px solid #3a2850;border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.vid .body{padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:6px}
+.vid .t{font-weight:650;font-size:13px;line-height:1.3}
+.rank{font-weight:800;color:var(--accent);width:28px}
+.hidden{display:none!important}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.links{grid-template-columns:repeat(2,1fr)}.vids{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.app{display:block}.side{height:auto;position:relative;padding:10px}.brand-logo{height:48px;margin:0 0 8px}.side .hint{display:none}.nav{display:flex;gap:4px;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding:16px}.two,.three{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr 1fr}.span4{grid-column:span 2}}
+@media(max-width:560px){.kpis,.vids,.links{grid-template-columns:1fr 1fr}.vids{grid-template-columns:1fr}}
+@media print{.side,.btn,.drop,#uploadArea{display:none!important}.app{display:block}body{background:#fff;color:#000}.card,.kpi,.act,.report{background:#fff;color:#000;border-color:#ccc}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <img class="brand-logo" src="jecos-marketing-logo.svg" alt="JECO'S Marketing System">
+ <nav class="nav">
+  <button class="active" data-tab="reports">📊 Ad Reports</button>
+  <button data-tab="comp">🔥 Competitors</button>
+  <button data-tab="settings">⚙ Settings</button>
+ </nav>
+ <div class="hint">Your data stays in this browser. Export a backup in Settings.</div>
+</aside>
+
+<main class="main">
+
+<!-- ================= AD REPORTS ================= -->
+<section class="view active" id="reports">
+ <h1>Ad Reports</h1>
+ <div class="muted">Upload a Meta Ads Manager export for any date range. You'll get KPIs, what to fix, and a plan.</div>
+
+ <div id="uploadArea" style="margin-top:18px">
+  <label class="drop" id="drop" for="fileIn">
+   <b>⬆ Drop your Ads Manager report here</b>
+   <span class="muted">CSV or Excel (.xlsx) · any date range · campaign, ad set, or ad level</span>
+  </label>
+  <input type="file" id="fileIn" accept=".csv,.xlsx,.xls,.txt" hidden>
+  <div class="row" style="margin-top:10px">
+   <button class="btn sm" onclick="useSample()">Try with a sample report</button>
+   <button class="btn sm" onclick="toggleHowTo()">How do I export from Ads Manager?</button>
+  </div>
+  <div class="notice hidden" id="howto">
+   <b>Exporting from Meta Ads Manager</b><br>
+   1. Open Ads Manager → choose <b>Campaigns</b>, <b>Ad sets</b> or <b>Ads</b> tab.<br>
+   2. Pick your date range (top right).<br>
+   3. <i>Optional but recommended:</i> Breakdown → By Time → <b>Day</b> (unlocks trend charts).<br>
+   4. Click <b>Reports → Export table data</b> → choose <b>.csv</b> or <b>.xlsx</b>.<br>
+   Useful columns: Amount spent, Impressions, Reach, Link clicks, Results, Leads, Messaging conversations started, Purchases, Purchases conversion value, Landing page views, 3-second video plays, ThruPlays.
+  </div>
+ </div>
+
+ <div class="card hidden" id="confirmCard" style="margin-top:14px">
+  <h3>Check before analyzing</h3>
+  <div class="muted small" id="confirmInfo"></div>
+  <div class="formgrid" style="margin-top:12px">
+   <div class="field span2"><label>Report name</label><input id="cName"></div>
+   <div class="field"><label>From</label><input id="cStart" type="date"></div>
+   <div class="field"><label>To</label><input id="cEnd" type="date"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" onclick="confirmReport()">Analyze report</button><button class="btn" onclick="cancelPending()">Cancel</button></div>
+ </div>
+
+ <div id="reportPicker" class="section hidden">
+  <div class="row" style="flex:1;min-width:260px"><select id="reportSel" style="max-width:460px" onchange="showReport(this.value)"></select></div>
+  <div class="row"><button class="btn sm" onclick="copyText('summaryOut')">Copy summary</button><button class="btn sm" onclick="print()">Print / PDF</button><button class="btn sm danger" onclick="deleteReport()">Delete report</button></div>
+ </div>
+
+ <div id="analysis"></div>
+</section>
+
+<!-- ================= COMPETITORS ================= -->
+<section class="view" id="comp">
+ <h1>Competitor Finder</h1>
+ <div class="muted">Search your niche to find who's getting the most views, then save the viral posts you want to learn from.</div>
+
+ <div class="card" style="margin-top:18px">
+  <form id="searchForm" class="formgrid">
+   <div class="field span2"><label>What do you sell / your niche?</label><input id="q" placeholder="e.g. milk tea Cebu, condo Makati, skincare" required></div>
+   <div class="field"><label>Country</label><select id="qCountry"><option value="PH">Philippines</option><option value="US">United States</option><option value="SG">Singapore</option><option value="MY">Malaysia</option><option value="AE">UAE</option><option value="AU">Australia</option><option value="GB">United Kingdom</option></select></div>
+   <div class="field"><label>Posted within</label><select id="qDays"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last 12 months</option><option value="">Any time</option></select></div>
+   <div class="span4 row"><button class="btn primary">Search competitors</button><span class="muted small" id="searchStatus"></span></div>
+  </form>
+ </div>
+
+ <div id="searchResults"></div>
+
+ <div class="section"><h2>Viral board</h2><span class="muted small">Save top posts from any platform — ranked by views</span></div>
+ <div class="grid two">
+  <div class="card">
+   <h3>Add a post</h3>
+   <form id="postForm" class="formgrid">
+    <div class="field span4"><label>Post / video link</label><input name="url" id="pUrl" placeholder="Paste TikTok, Reel, Facebook or YouTube link"></div>
+    <div class="field span2"><label>Competitor / account *</label><input name="account" id="pAccount" required></div>
+    <div class="field"><label>Platform</label><select name="platform" id="pPlatform"><option>TikTok</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Other</option></select></div>
+    <div class="field"><label>Posted on</label><input name="posted" type="date"></div>
+    <div class="field"><label>Views *</label><input name="views" placeholder="e.g. 1.2M" required></div>
+    <div class="field"><label>Likes</label><input name="likes" placeholder="e.g. 45K"></div>
+    <div class="field"><label>Comments</label><input name="comments"></div>
+    <div class="field"><label>Shares</label><input name="shares"></div>
+    <div class="field span4"><label>Why did it work? (hook, format, offer)</label><input name="notes" placeholder="e.g. 'POV' hook, before/after, 50% promo, trending sound"></div>
+    <div class="span4"><button class="btn primary">Save to board</button></div>
+   </form>
+  </div>
+  <div class="card"><h3>Competitor leaderboard</h3><div id="leaderboard"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Most viewed posts</h3><input id="boardFilter" placeholder="Filter by account, platform or notes" style="max-width:300px"></div>
+  <div id="board"></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>What the winners have in common</h3><div id="boardInsights"></div></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="settings">
+ <h1>Settings</h1>
+ <div class="muted">These make the advice specific to your business. Leave blank if unsure — the app will use your own averages.</div>
+ <div class="grid two" style="margin-top:18px">
+  <div class="card">
+   <h3>My business</h3>
+   <form id="setForm" class="formgrid" style="grid-template-columns:1fr 1fr">
+    <div class="field" style="grid-column:span 2"><label>Business name</label><input name="business"></div>
+    <div class="field"><label>Average sale / order value (₱)</label><input name="aov" type="number" min="0" step="any"></div>
+    <div class="field"><label>Profit margin (%)</label><input name="margin" type="number" min="0" max="100" step="any" placeholder="e.g. 40"></div>
+    <div class="field"><label>Target cost per result (₱)</label><input name="targetCpr" type="number" min="0" step="any" placeholder="max you'll pay per lead/sale"></div>
+    <div class="field"><label>Close rate of leads/chats (%)</label><input name="closeRate" type="number" min="0" max="100" step="any" placeholder="e.g. 20"></div>
+    <div class="field" style="grid-column:span 2"><label>YouTube API key (for live competitor search)</label><input name="ytKey" type="password" placeholder="AIza…"></div>
+    <div style="grid-column:span 2"><button class="btn primary">Save settings</button> <span class="muted small" id="setMsg"></span></div>
+   </form>
+   <div class="notice" id="derived"></div>
+  </div>
+  <div class="card">
+   <h3>Free YouTube key (2 minutes)</h3>
+   <p class="muted small">Lets the Competitor Finder pull real view counts and rank channels in your niche (≈100 searches/day free).</p>
+   <ol class="small" style="color:#d8cbe8;padding-left:18px">
+    <li>Go to <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud → YouTube Data API v3</a> and click <b>Enable</b>.</li>
+    <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → <b>Create credentials → API key</b>.</li>
+    <li>Recommended: restrict it to <b>YouTube Data API v3</b> and to your site's address (HTTP referrers).</li>
+    <li>Paste it on the left and save.</li>
+   </ol>
+   <p class="muted small">TikTok, Facebook and Instagram don't offer a public search API with view counts, so for those the finder opens their own search pages (sorted by popularity where possible) and you save the winners to your Viral board.</p>
+   <h3 style="margin-top:18px">Backup</h3>
+   <div class="row"><button class="btn" onclick="exportBackup()">Download backup</button><label class="btn" for="restoreIn">Restore backup</label><input type="file" id="restoreIn" accept=".json" hidden><button class="btn danger" onclick="resetAll()">Delete everything</button></div>
+  </div>
+ </div>
+</section>
+
+<div class="muted small" style="margin-top:30px">JECO'S Marketing System v2 · Advice is rule-based guidance from your own numbers — always sanity-check against real sales.</div>
+</main></div>
+<div id="tip"></div>
+
+<script>
+/* ---------- storage ---------- */
+const KEY='jecos_personal_v2';
+const fresh=()=>({reports:[],posts:[],settings:{business:'',aov:'',margin:'',targetCpr:'',closeRate:'',ytKey:''}});
+let db=load(),pending=null,current=null,lastYT=[];
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}'),f=fresh();return {...f,...d,settings:{...f.settings,...(d.settings||{})}}}catch(e){return fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Browser storage is full. Download a backup, then delete older reports.')}}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const n=v=>{if(typeof v==='number')return isFinite(v)?v:0;const s=String(v??'').replace(/[₱$,%\s]/g,'');const x=parseFloat(s);return isFinite(x)?x:0};
+const PHP=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2});
+const peso=v=>PHP.format(n(v));
+const peso0=v=>'₱'+Math.round(n(v)).toLocaleString('en-PH');
+const num=v=>Math.round(n(v)).toLocaleString('en-PH');
+const pct=(v,d=2)=>(n(v)*100).toFixed(d)+'%';
+const short=v=>{v=n(v);return v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':num(v)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const div=(a,b)=>b?a/b:0;
+const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'?';
+function parseCount(v){const s=String(v??'').trim().toUpperCase().replace(/,/g,'');const m=s.match(/^([\d.]+)\s*([KMB])?$/);if(!m)return n(s);return parseFloat(m[1])*({K:1e3,M:1e6,B:1e9}[m[2]]||1)}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.tab));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));window.scrollTo(0,0)});
+
+/* ---------- tooltip ---------- */
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]'),tip=$('tip');if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+12,innerWidth-w-8)+'px';tip.style.top=(e.clientY-36)+'px'});
+
+/* =====================================================
+   FILE PARSING
+   ===================================================== */
+function parseCSV(text){
+ text=text.replace(/^﻿/,'');
+ const first=text.split(/\r?\n/)[0]||'';
+ const delim=[',','\t',';'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;
+  else if(c===delim){row.push(cell);cell=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+  else cell+=c}
+ if(cell!==''||row.length){row.push(cell);rows.push(row)}
+ return rows;
+}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(Error('Could not load the Excel reader. Check your internet, or export as CSV instead.'));document.head.appendChild(s)})}
+function toDate(v){
+ if(v===''||v==null)return '';
+ if(v instanceof Date&&!isNaN(v))return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ if(typeof v==='number'&&v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+ const s=String(v).trim();let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+ if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+ const d=new Date(s);return isNaN(d)?'':toDate(d);
+}
+const COLS=[
+ ['day',/^(day|date)$/],['start',/^reporting starts?$/],['end',/^reporting ends?$/],
+ ['campaign',/^campaign name$/],['adset',/^ad set name$/],['ad',/^ad name$/],
+ ['spend',/^(amount spent|spend|cost)\b/],['impressions',/^impressions$/],['reach',/^reach$/],
+ ['linkClicks',/^link clicks$/],['clicksAll',/^clicks( \(all\))?$/],
+ ['results',/^results$/],['resultType',/^result (indicator|type)$/],
+ ['leads',/^(leads|on-facebook leads|website leads|meta leads)$/],['messages',/^messaging conversations started/],
+ ['purchases',/^(purchases|website purchases)$/],['revenue',/conversion value|^revenue$/],
+ ['lpv',/^(website )?landing page views$/],['video3s',/^3-second video plays$/],['thruplays',/^thruplays$/],
+ ['status',/^(campaign |ad set |ad )?delivery( status)?$/]
+];
+function resultLabel(v){
+ let s=String(v||'').trim().toLowerCase().replace(/^actions:/,'').replace(/^(offsite_conversion\.fb_pixel_|onsite_conversion\.|onsite_web_|offsite_conversion\.|lead_grouped)/,'').replace(/[._]/g,' ').trim();
+ if(!s)return '';
+ const m=[[/purchase/,'purchases'],[/lead/,'leads'],[/messaging|conversation/,'chats started'],[/link click/,'link clicks'],[/landing page/,'landing page views'],[/thruplay|video/,'video views'],[/reach/,'people reached'],[/impression/,'impressions'],[/post engagement|engagement/,'engagements'],[/add to cart/,'adds to cart'],[/complete registration/,'registrations'],[/page like|like/,'page likes']].find(x=>x[0].test(s));
+ return m?m[1]:s;
+}
+const NUMS=['spend','impressions','reach','linkClicks','clicksAll','results','leads','messages','purchases','revenue','lpv','video3s','thruplays'];
+function normalize(rows){
+ const hi=rows.findIndex((r,i)=>i<20&&r.some(c=>/amount spent|^spend|^impressions$/i.test(String(c).trim())));
+ if(hi<0)throw Error("Couldn't find the column headers. Make sure the export includes 'Amount spent' and 'Impressions'.");
+ const head=rows[hi].map(h=>String(h).trim().toLowerCase().replace(/\s+/g,' '));
+ const map={};COLS.forEach(([k,re])=>{const i=head.findIndex(h=>re.test(h));if(i>=0)map[k]=i});
+ if(map.spend==null)throw Error("No 'Amount spent' column found.");
+ const level=map.ad!=null?'ad':map.adset!=null?'adset':map.campaign!=null?'campaign':'account';
+ const out=[];
+ for(const r of rows.slice(hi+1)){
+  if(!r||r.every(c=>String(c??'').trim()===''))continue;
+  const g=k=>map[k]!=null?r[map[k]]:'';
+  const name=level==='account'?'All ads':String(g(level)).trim();
+  if(!name||/^(total|results from)/i.test(name))continue; // skip total rows
+  const x={name,campaign:String(g('campaign')||''),day:toDate(g('day')),start:toDate(g('start')),end:toDate(g('end')),resultType:resultLabel(g('resultType')),status:String(g('status')||'')};
+  NUMS.forEach(k=>x[k]=n(g(k)));
+  if(!x.linkClicks)x.linkClicks=x.clicksAll;
+  x.conv=map.results!=null&&x.results?x.results:(x.leads+x.messages+x.purchases);
+  out.push(x);
+ }
+ if(!out.length)throw Error('No data rows found in this file.');
+ const dates=out.flatMap(x=>[x.day,x.start,x.end]).filter(Boolean).sort();
+ return {rows:out,level,found:Object.keys(map),hasDaily:out.some(x=>x.day),start:dates[0]||'',end:dates[dates.length-1]||''};
+}
+async function handleFile(file){
+ if(!file)return;
+ try{
+  let rows;
+  if(/\.xlsx?$/i.test(file.name)){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+  else rows=parseCSV(await file.text());
+  stagePending(normalize(rows),file.name);
+ }catch(err){alert(err.message)}
+ $('fileIn').value='';
+}
+function stagePending(p,fileName){
+ pending={...p,file:fileName};
+ const lv={ad:'Ad',adset:'Ad set',campaign:'Campaign',account:'Account'}[p.level];
+ const names=new Set(p.rows.map(r=>r.name)).size;
+ $('confirmInfo').innerHTML=`<b>${esc(fileName)}</b> · ${p.rows.length} rows · ${names} ${lv.toLowerCase()}${names>1?'s':''} · ${p.hasDaily?'daily breakdown ✓':'no daily breakdown (trend charts off)'}<br>Columns recognised: ${p.found.join(', ')}`;
+ $('cStart').value=p.start;$('cEnd').value=p.end;
+ $('cName').value=(db.settings.business?db.settings.business+' · ':'')+(p.start?fmtDate(p.start)+' – '+fmtDate(p.end):fileName.replace(/\.\w+$/,''));
+ $('confirmCard').classList.remove('hidden');$('confirmCard').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function cancelPending(){pending=null;$('confirmCard').classList.add('hidden')}
+function confirmReport(){
+ if(!pending)return;
+ const r={id:uid(),name:$('cName').value.trim()||pending.file,file:pending.file,uploaded:new Date().toISOString(),start:$('cStart').value,end:$('cEnd').value,level:pending.level,hasDaily:pending.hasDaily,rows:pending.rows};
+ db.reports.push(r);save();cancelPending();renderPicker(r.id);showReport(r.id);
+}
+const drop=$('drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>handleFile(ev.dataTransfer.files[0]));
+$('fileIn').onchange=e=>handleFile(e.target.files[0]);
+function toggleHowTo(){$('howto').classList.toggle('hidden')}
+
+/* =====================================================
+   ANALYSIS ENGINE
+   ===================================================== */
+function sum(rows){
+ const t={};NUMS.concat('conv').forEach(k=>t[k]=rows.reduce((a,x)=>a+n(x[k]),0));
+ t.ctr=div(t.linkClicks,t.impressions);t.cpc=div(t.spend,t.linkClicks);t.cpm=div(t.spend,t.impressions)*1000;
+ t.cpr=div(t.spend,t.conv);t.cvr=div(t.conv,t.linkClicks);t.roas=div(t.revenue,t.spend);t.freq=div(t.impressions,t.reach);
+ t.hook=div(t.video3s,rows.filter(x=>n(x.video3s)>0).reduce((a,x)=>a+n(x.impressions),0));t.hold=div(t.thruplays,t.video3s);t.lpvRate=div(t.lpv,t.linkClicks);
+ return t;
+}
+function settingsNums(){const s=db.settings,aov=n(s.aov),margin=n(s.margin)/100,close=n(s.closeRate)/100;
+ const beRoas=margin?1/margin:0;
+ let maxCpr=n(s.targetCpr);let cprSource='your target';
+ if(!maxCpr&&aov&&margin){maxCpr=aov*margin*(close||1);cprSource=close?'break-even (order value × margin × close rate)':'break-even (order value × margin)'}
+ return {aov,margin,close,beRoas,maxCpr,cprSource};
+}
+function previousOf(r){const sorted=db.reports.filter(x=>x.id!==r.id&&(x.end||'')<=(r.start||r.end||'')).sort((a,b)=>(b.end||'').localeCompare(a.end||''));return sorted[0]||null}
+function days(r){if(!r.start||!r.end)return 0;return Math.round((new Date(r.end)-new Date(r.start))/864e5)+1}
+
+function analyze(r){
+ const S=settingsNums(),t=sum(r.rows),prev=previousOf(r),pt=prev?sum(prev.rows):null,D=days(r)||1;
+ const target=S.maxCpr||t.cpr, targetLabel=S.maxCpr?S.cprSource:'your account average';
+ const resultName=(()=>{const m={};r.rows.forEach(x=>{if(x.resultType)m[x.resultType]=(m[x.resultType]||0)+x.conv});const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return top?top[0]:'results'})();
+ // entities
+ const groups={};r.rows.forEach(x=>{(groups[x.name]=groups[x.name]||[]).push(x)});
+ const ents=Object.entries(groups).map(([name,rows])=>{const e=sum(rows);e.name=name;e.campaign=rows[0].campaign;e.share=div(e.spend,t.spend);return e}).sort((a,b)=>b.spend-a.spend);
+ ents.forEach(e=>{
+  if(!e.conv){
+   if(target&&e.spend>=target*2||(!target&&e.share>=.15)){e.verdict='pause';e.why=`${peso0(e.spend)} spent, 0 ${resultName}.`}
+   else{e.verdict='early';e.why='Too little spend to judge yet.'}
+  }else if(e.cpr<=target*.8&&e.freq<3.5){e.verdict='scale';e.why=`Cost/result ${peso(e.cpr)} is ${Math.round((1-e.cpr/target)*100)}% below ${targetLabel}.`}
+  else if(e.cpr<=target*1.2){e.verdict='keep';e.why=`Cost/result ${peso(e.cpr)} is near ${targetLabel}.`+(e.freq>=3.5?' Frequency is high — refresh creative soon.':'')}
+  else{e.verdict='fix';e.why=`Cost/result ${peso(e.cpr)} is ${Math.round((e.cpr/target-1)*100)}% above ${targetLabel}.`}
+  if(S.beRoas&&e.revenue&&e.verdict!=='pause'&&e.roas<S.beRoas&&e.verdict==='scale'){e.verdict='keep';e.why+=` But ROAS ${e.roas.toFixed(2)}x is below break-even ${S.beRoas.toFixed(2)}x.`}
+ });
+ // daily
+ let daily=[];
+ if(r.hasDaily){const m={};r.rows.forEach(x=>{if(!x.day)return;(m[x.day]=m[x.day]||[]).push(x)});daily=Object.keys(m).sort().map(d=>({day:d,...sum(m[d])}))}
+
+ /* ---- actions ---- */
+ const A=[];const add=(level,title,why,todo)=>A.push({level,title,why,todo});
+ const pause=ents.filter(e=>e.verdict==='pause'),scale=ents.filter(e=>e.verdict==='scale'),fix=ents.filter(e=>e.verdict==='fix');
+ const waste=pause.reduce((a,e)=>a+e.spend,0);
+ if(pause.length)add('urgent',`Stop the money leak: ${peso0(waste)} (${pct(div(waste,t.spend),0)} of budget) got zero ${resultName}`,`${pause.slice(0,4).map(e=>'“'+e.name+'”').join(', ')}${pause.length>4?' and '+(pause.length-4)+' more':''} spent at least 2× your cost-per-result limit without a single result.`,'Turn these off today. If you believe in the idea, relaunch with a new hook/creative instead of more budget.');
+ if(S.beRoas&&t.revenue&&t.roas<S.beRoas)add('urgent',`You're losing money on ads: ROAS ${t.roas.toFixed(2)}x vs break-even ${S.beRoas.toFixed(2)}x`,`With a ${pct(S.margin,0)} margin, every ₱1 in ads must bring back at least ₱${S.beRoas.toFixed(2)} in sales.`,'Cut the weakest campaigns first, raise average order value (bundles, add-ons), or improve the offer before spending more.');
+ if(S.maxCpr&&t.conv&&t.cpr>S.maxCpr*1.15)add('urgent',`Cost per result ${peso(t.cpr)} is above your limit of ${peso(S.maxCpr)}`,`Based on ${S.cprSource}. At this cost, results don't pay for themselves.`,'Shift budget to the cheapest ad sets (see table) and fix the weakest funnel step below.');
+ if(scale.length){const addBudget=scale.reduce((a,e)=>a+e.spend/D,0)*.2;add('win',`Scale your winners: ${scale.slice(0,3).map(e=>'“'+e.name+'”').join(', ')}`,`They deliver ${resultName} at ${scale.map(e=>peso(e.cpr)).slice(0,3).join(', ')} — well below ${targetLabel} (${peso(target)}).`,`Raise their budgets by ~20% (≈ +${peso0(addBudget)}/day total) every 3–4 days while cost/result stays under ${peso0(target)}. Don't edit the ads themselves — it resets learning.`)}
+ if(t.impressions&&t.ctr<.008)add('improve',`People scroll past your ads: link CTR is only ${pct(t.ctr)}`,'Below ~0.8–1% usually means the first line / first second isn\'t grabbing attention, or the audience isn\'t right.','Test 3 new hooks: a bold question, a price/offer upfront, and a before/after or customer face. Keep the same audience so the test is fair.');
+ else if(t.ctr>=.015)add('win',`Strong click-through rate (${pct(t.ctr)})`,'Your creative is grabbing attention — this is your advantage.','Keep this creative style. Make 2–3 variations of your best-CTR ad rather than starting from zero.');
+ if(t.linkClicks>50&&t.ctr>=.008&&t.cvr<.02&&!/reach|impression|video|thruplay|post engagement/i.test(resultName))add('improve',`Clicks aren't turning into ${resultName} (${pct(t.cvr)} conversion)`,`${num(t.linkClicks)} people clicked but only ${num(t.conv)} converted. The ad works — what happens after the click doesn't.`,'Check the landing page/form on your phone: loads in under 3 sec? Price and offer clear? Fewer form fields? Same promise as the ad?');
+ if(t.lpv&&t.linkClicks&&t.lpvRate<.6)add('improve',`${pct(1-t.lpvRate,0)} of clickers leave before your page loads`,`Only ${num(t.lpv)} landing page views from ${num(t.linkClicks)} link clicks.`,'Speed up the page (compress images, fewer scripts) or send people to Messenger/Instant Form instead.');
+ if(t.freq>=3.5)add('improve',`Ad fatigue: each person saw your ads ${t.freq.toFixed(1)}× on average`,'Above ~3–4 the same people keep seeing the same ads, so costs rise and results drop.','Refresh creatives (new image/video, same offer) and widen the audience or use Advantage+ audience.');
+ if(t.video3s&&t.hook<.25)add('improve',`Weak video hook: only ${pct(t.hook,0)} watch past 3 seconds`,'The first 3 seconds decide everything on Reels/TikTok-style feeds.','Open with movement, text on screen and the result first (“This is how we got…”). Cut the logo intro.');
+ if(t.video3s&&t.hook>=.3&&t.hold<.15)add('improve','People start your videos but don\'t stay',`Only ${pct(t.hold,0)} of 3-sec viewers reach ThruPlay.`,'Shorten to 15–20 sec, add captions, and put the offer earlier.');
+ const top=ents[0];if(top&&ents.length>2&&top.share>.6&&top.verdict!=='scale')add('improve',`${pct(top.share,0)} of budget sits in one ${r.level==='account'?'line':r.level}: “${top.name}”`,'And it is not your most efficient one.','Move 20–30% of that budget to your best performer to reduce risk.');
+ if(daily.length>=6){const h=Math.floor(daily.length/2),a=sum(daily.slice(0,h).map(d=>({...d}))),b=sum(daily.slice(h).map(d=>({...d})));
+  if(a.cpr&&b.cpr&&b.cpr>a.cpr*1.2)add('improve',`Getting more expensive: cost/result rose ${pct(b.cpr/a.cpr-1,0)} in the second half of the period`,`${peso(a.cpr)} → ${peso(b.cpr)}.`,'Usually fatigue or a crowded season. Prepare fresh creatives now and check if a competitor launched a promo.');
+  else if(a.cpr&&b.cpr&&b.cpr<a.cpr*.85)add('win',`Improving: cost/result dropped ${pct(1-b.cpr/a.cpr,0)} in the second half`,`${peso(a.cpr)} → ${peso(b.cpr)}.`,'Whatever changed is working — note it down and don\'t touch the winning ad sets.');}
+ if(pt&&pt.cpr&&t.cpr){const ch=t.cpr/pt.cpr-1;if(Math.abs(ch)>.1)add(ch>0?'improve':'win',`Cost/result ${ch>0?'up':'down'} ${pct(Math.abs(ch),0)} vs your previous report`,`${peso(pt.cpr)} (${esc(prev.name)}) → ${peso(t.cpr)} now.`,ch>0?'Compare which ads changed between periods. Check CPM: if it rose too, it\'s market competition, not your ads.':'Keep the current setup; scale gradually.')}
+ if(pt&&pt.cpm&&t.cpm>pt.cpm*1.3)add('info',`Ads cost more to show: CPM up ${pct(t.cpm/pt.cpm-1,0)} vs last report`,'Often seasonal (payday, holidays, sale events) or a narrow audience.','Broaden targeting; plan bigger pushes for cheaper weeks.');
+ if(t.messages>0)add('info',`${num(t.messages)} chat conversations started`,'Chats only become sales if someone answers fast.','Reply within 5 minutes, use saved replies with price + photos, and track how many chats turned into bookings (enter your close rate in Settings).');
+ if(!S.maxCpr)add('info','Make the advice smarter: set your numbers','Right now verdicts compare ads against your own average.','Go to Settings → enter average order value and profit margin (or a target cost per result).');
+ const order={urgent:0,improve:1,win:2,info:3};A.sort((a,b)=>order[a.level]-order[b.level]);
+
+ /* ---- health score ---- */
+ let score=100;score-=Math.min(40,div(waste,t.spend)*120);if(t.impressions&&t.ctr<.008)score-=10;if(t.freq>=3.5)score-=8;
+ if(S.beRoas&&t.revenue&&t.roas<S.beRoas)score-=20;if(S.maxCpr&&t.conv&&t.cpr>S.maxCpr*1.15)score-=15;if(!t.conv)score-=30;
+ if(A.some(a=>/rose/.test(a.title)))score-=7;score+=Math.min(10,scale.length*4);score=Math.max(5,Math.min(A.some(x=>x.level==='urgent')?74:100,Math.round(score)));
+
+ /* ---- bottleneck ---- */
+ let neck;
+ if(!t.conv)neck=['Conversion','You are getting no results at all — tracking, the objective, or the offer needs checking first.'];
+ else if(div(waste,t.spend)>=.15)neck=['Wasted budget',`${pct(div(waste,t.spend),0)} of your spend produced nothing. Cutting it is the fastest win before anything else.`];
+ else if(t.impressions&&t.ctr<.008)neck=['Attention','Too few people stop and click. Better creatives/hooks will help more than any budget change.'];
+ else if(t.cvr<.02&&t.linkClicks>50&&!/reach|video|engagement/i.test(resultName))neck=['After the click','The ads work; the landing page, form, or offer is losing people.'];
+ else if(S.beRoas&&t.revenue&&t.roas<S.beRoas)neck=['Profit','Results come in but sales value is too low for your margin. Raise order value or close rate.'];
+ else if(t.freq>=3.5)neck=['Reach / fatigue','The same people see your ads too often. Fresh creative + broader audience.'];
+ else neck=['Scale','Fundamentals look OK. Your job now is to scale winners carefully and keep testing new creatives.'];
+
+ return {r,t,pt,prev,S,target,targetLabel,resultName,ents,daily,A,score,neck,D,waste,scale,pause,fix};
+}
+
+/* =====================================================
+   RENDER REPORT
+   ===================================================== */
+function renderPicker(sel){
+ const has=db.reports.length;$('reportPicker').classList.toggle('hidden',!has);
+ const list=db.reports.slice().sort((a,b)=>(b.end||'').localeCompare(a.end||''));
+ $('reportSel').innerHTML=list.map(r=>`<option value="${r.id}">${esc(r.name)}${r.start?' ('+fmtDate(r.start)+' – '+fmtDate(r.end)+')':''}</option>`).join('');
+ if(sel)$('reportSel').value=sel;
+}
+function deleteReport(){const id=$('reportSel').value;if(!id||!confirm('Delete this report?'))return;db.reports=db.reports.filter(r=>r.id!==id);save();renderPicker();const first=$('reportSel').value;first?showReport(first):$('analysis').innerHTML=''}
+function delta(cur,prev,lowerBetter){if(!prev||!cur)return '<span class="delta">—</span>';const ch=cur/prev-1;if(Math.abs(ch)<.005)return '<span class="delta">no change</span>';const good=lowerBetter?ch<0:ch>0;return `<span class="delta ${good?'up':'down'}">${ch>0?'▲':'▼'} ${pct(Math.abs(ch),0)} vs prev</span>`}
+function showReport(id){
+ const r=db.reports.find(x=>x.id===id);if(!r)return;current=r;
+ const a=analyze(r),{t,pt,S}=a;
+ const k=[
+  ['Amount spent',peso(t.spend),pt&&delta(t.spend,pt.spend,null)],
+  [a.resultName[0].toUpperCase()+a.resultName.slice(1),num(t.conv),delta(t.conv,pt?.conv)],
+  ['Cost per result',t.conv?peso(t.cpr):'—',delta(t.cpr,pt?.cpr,1)],
+  ['Link CTR',pct(t.ctr),delta(t.ctr,pt?.ctr)],
+  ['Cost per click',t.linkClicks?peso(t.cpc):'—',delta(t.cpc,pt?.cpc,1)],
+  ['CPM (per 1,000 views)',t.impressions?peso(t.cpm):'—',delta(t.cpm,pt?.cpm,1)],
+  ['Impressions',short(t.impressions),delta(t.impressions,pt?.impressions)],
+  ['Reach'+(r.hasDaily?' (≈)':''),short(t.reach),delta(t.reach,pt?.reach)],
+  ['Frequency',t.reach?t.freq.toFixed(2):'—',delta(t.freq,pt?.freq,1)],
+  ['Link clicks',num(t.linkClicks),delta(t.linkClicks,pt?.linkClicks)],
+  ['Click → result',t.linkClicks?pct(t.cvr):'—',delta(t.cvr,pt?.cvr)],
+  t.revenue?['ROAS',t.roas.toFixed(2)+'x',delta(t.roas,pt?.roas)]:['Spend per day',peso(t.spend/a.D),''],
+ ];
+ if(t.revenue)k.push(['Sales value',peso0(t.revenue),delta(t.revenue,pt?.revenue)]);
+ if(t.video3s)k.push(['Video hook rate',pct(t.hook,1),delta(t.hook,pt?.hook)]);
+ if(t.leads&&t.leads!==t.conv)k.push(['Leads',num(t.leads),delta(t.leads,pt?.leads)]);
+ if(t.messages&&t.messages!==t.conv)k.push(['Chats started',num(t.messages),delta(t.messages,pt?.messages)]);
+ if(S.close&&t.conv&&!t.purchases){const est=t.conv*S.close;k.push(['Est. sales from results',num(est),'<span class="delta">at '+pct(S.close,0)+' close rate</span>']);if(S.aov)k.push(['Est. cost per sale',peso(t.spend/est),'<span class="delta">target ≤ '+(S.margin?peso0(S.aov*S.margin):'—')+'</span>'])}
+ const col=a.score>=75?'var(--good)':a.score>=50?'var(--warn)':'var(--bad)',label=a.score>=75?'Healthy':a.score>=50?'Needs attention':'Fix urgently';
+ const vb={scale:['b-scale','SCALE'],keep:['b-keep','KEEP'],fix:['b-fix','FIX'],pause:['b-pause','PAUSE'],early:['b-early','TOO EARLY']};
+ const lvName={ad:'Ad',adset:'Ad set',campaign:'Campaign',account:'Account'}[r.level];
+ let html=`
+ <div class="grid two" style="margin-top:6px">
+  <div class="card score"><div class="ring" style="background:conic-gradient(${col} ${a.score*3.6}deg,#2c1f3d 0)"><div>${a.score}</div></div>
+   <div><div class="muted small">ACCOUNT HEALTH · ${fmtDate(r.start)} – ${fmtDate(r.end)} (${a.D} day${a.D>1?'s':''})</div><h2 style="margin:4px 0;color:${col}">${label}</h2>
+   <div class="small">${a.A.filter(x=>x.level==='urgent').length} urgent · ${a.A.filter(x=>x.level==='improve').length} to improve · ${a.A.filter(x=>x.level==='win').length} win(s)</div>
+   <div class="muted small" style="margin-top:4px">${a.prev?'Compared with: '+esc(a.prev.name):'Upload an earlier period to see changes over time.'}</div></div></div>
+  <div class="card"><div class="muted small">YOUR #1 BOTTLENECK</div><h2 style="margin:4px 0">${a.neck[0]}</h2><div class="small" style="color:#d8cbe8">${a.neck[1]}</div>
+   <div class="muted small" style="margin-top:8px">Cost-per-result yardstick: <b style="color:#fff">${a.target?peso(a.target):'—'}</b> (${a.targetLabel})</div></div>
+ </div>
+ <div class="section"><h2>Key numbers</h2></div>
+ <div class="kpis">${k.map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b>${x[2]||''}</div>`).join('')}</div>
+ <div class="section"><h2>What to do now</h2><span class="muted small">Most important first</span></div>
+ <div>${a.A.map(x=>`<div class="act ${x.level}"><span class="tag">${{urgent:'URGENT',improve:'IMPROVE',win:'WIN',info:'TIP'}[x.level]}</span><b>${esc(x.title)}</b><p>${esc(x.why)}</p><p class="do">→ ${esc(x.todo)}</p></div>`).join('')}</div>`;
+ if(a.daily.length>1)html+=`<div class="section"><h2>Daily trend</h2></div><div class="grid two"><div class="card chart"><h3>Spend per day</h3><div id="chSpend"></div></div><div class="card chart"><h3>Cost per result per day</h3><div id="chCpr"></div></div></div>`;
+ html+=`<div class="section"><h2>${lvName} scorecard</h2><span class="muted small">Sorted by spend · verdict vs ${esc(a.targetLabel)}</span></div>
+ <div class="card tablewrap"><table><tr><th>${lvName}</th><th>Verdict</th><th class="n">Spend</th><th class="n">Results</th><th class="n">Cost/result</th><th class="n">CTR</th><th class="n">CPM</th><th class="n">Freq.</th>${t.revenue?'<th class="n">ROAS</th>':''}<th>Why</th></tr>
+ ${a.ents.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.campaign&&e.campaign!==e.name?`<div class="muted small">${esc(e.campaign)}</div>`:''}</td><td><span class="badge ${vb[e.verdict][0]}">${vb[e.verdict][1]}</span></td><td class="n">${peso0(e.spend)}<div class="muted small">${pct(e.share,0)}</div></td><td class="n">${num(e.conv)}</td><td class="n">${e.conv?peso(e.cpr):'—'}</td><td class="n">${pct(e.ctr)}</td><td class="n">${e.impressions?peso0(e.cpm):'—'}</td><td class="n">${e.reach?e.freq.toFixed(1):'—'}</td>${t.revenue?`<td class="n">${e.revenue?e.roas.toFixed(2)+'x':'—'}</td>`:''}<td class="small muted">${esc(e.why)}</td></tr>`).join('')}</table></div>
+ <div class="section"><h2>Strategy & plan</h2></div>
+ <div class="grid two"><div class="card"><h3>Your game plan</h3><div class="report" id="planOut"></div></div><div class="card"><h3>Summary to share</h3><div class="report" id="summaryOut"></div><div class="row" style="margin-top:8px"><button class="btn sm" onclick="copyText('summaryOut')">Copy summary</button></div></div></div>`;
+ $('analysis').innerHTML=html;
+ $('planOut').textContent=plan(a);$('summaryOut').textContent=summary(a);
+ if(a.daily.length>1){
+  barChart($('chSpend'),a.daily.map(d=>({label:d.day,value:d.spend,tip:`${fmtDate(d.day)}<br><b>${peso(d.spend)}</b> spent · ${num(d.conv)} results`})),v=>peso0(v));
+  barChart($('chCpr'),a.daily.map(d=>({label:d.day,value:d.conv?d.cpr:0,tip:`${fmtDate(d.day)}<br>${d.conv?'<b>'+peso(d.cpr)+'</b> per result':'No results'}`})),v=>peso0(v),a.target);
+ }
+}
+function plan(a){
+ const {t,S,scale,pause,fix,target}=a,L=[];
+ L.push(`FOCUS: ${a.neck[0].toUpperCase()}`,a.neck[1],'');
+ L.push('THIS WEEK');
+ let i=1;
+ if(pause.length)L.push(`${i++}. Pause ${pause.length} non-performing ${a.r.level}${pause.length>1?'s':''} (saves ≈ ${peso0(a.waste/a.D)}/day).`);
+ if(scale.length)L.push(`${i++}. Add ~20% budget to: ${scale.slice(0,3).map(e=>e.name).join(', ')}.`);
+ if(fix.length)L.push(`${i++}. Give these one fix (new creative OR new audience, not both): ${fix.slice(0,3).map(e=>e.name).join(', ')}.`);
+ if(a.neck[0]==='Attention')L.push(`${i++}. Launch 3 new hooks in your best ad set. Judge after ${peso0((target||t.cpr||300)*3)} spend each.`);
+ if(a.neck[0]==='After the click')L.push(`${i++}. Test the landing page/form on mobile, shorten it, and match the ad's promise.`);
+ if(t.messages)L.push(`${i++}. Set a 5-minute reply rule for chats and count how many become sales.`);
+ L.push(`${i++}. Check the Competitors tab: save 3 top-viewed posts in your niche and note their hook.`);
+ L.push('','NEXT 30 DAYS');
+ L.push('• Creative: always have 1 new creative test running — the #1 lever on Meta.');
+ L.push('• Offer: test one value-add (bundle, freebie, free delivery) instead of a bigger discount.');
+ L.push(`• Budget: keep ~70% on proven winners, ~30% on tests.`);
+ if(S.aov&&S.margin)L.push(`• Profit: break-even ROAS is ${S.beRoas.toFixed(2)}x. Max cost per sale ≈ ${peso0(S.aov*S.margin)}.`);
+ L.push('','RULES TO FOLLOW');
+ L.push(`• KILL: pause any ad that spends ${target?peso0(target*2):'2× your target cost/result'} with 0 results.`);
+ L.push(`• SCALE: +20% budget when cost/result stays under ${target?peso0(target*.8):'80% of target'} for 3 days.`);
+ L.push('• WAIT: don\'t judge an ad before ~3 days or ~1,000 impressions.');
+ L.push('• Upload a new report every week/month here to track progress.');
+ return L.join('\n');
+}
+function summary(a){
+ const {t,r}=a;
+ return [`${(db.settings.business||'AD ACCOUNT').toUpperCase()} — ADS SUMMARY`,`${fmtDate(r.start)} – ${fmtDate(r.end)}`,'',
+ `Spend: ${peso(t.spend)}`,`${a.resultName[0].toUpperCase()+a.resultName.slice(1)}: ${num(t.conv)} at ${t.conv?peso(t.cpr):'—'} each`,
+ `Reach: ${num(t.reach)} · Impressions: ${num(t.impressions)}`,`Link clicks: ${num(t.linkClicks)} (CTR ${pct(t.ctr)}, CPC ${peso(t.cpc)})`,
+ t.revenue?`Sales value: ${peso(t.revenue)} · ROAS ${t.roas.toFixed(2)}x`:null,
+ `Health score: ${a.score}/100 · Main bottleneck: ${a.neck[0]}`,'',
+ 'TOP ACTIONS',...a.A.filter(x=>x.level!=='info').slice(0,4).map((x,i)=>`${i+1}. ${x.title}\n   → ${x.todo}`),'',
+ a.scale.length?'Best performers: '+a.scale.slice(0,3).map(e=>`${e.name} (${peso(e.cpr)})`).join(', '):'No clear winners yet — keep testing.'
+ ].filter(x=>x!==null).join('\n');
+}
+function barChart(el,data,fmt,refLine){
+ const W=600,H=200,L=52,R=8,T=12,B=26,max=Math.max(...data.map(d=>d.value),refLine||0)*1.08||1;
+ const iw=W-L-R,ih=H-T-B,bw=iw/data.length,y=v=>T+ih*(1-v/max);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+ [0,.5,1].forEach(f=>{const v=max*f,yy=y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#2e2140"/><text x="${L-6}" y="${yy+4}" fill="#8f80a6" font-size="10" text-anchor="end">${fmt(v)}</text>`});
+ const every=Math.ceil(data.length/8);
+ data.forEach((d,i)=>{const x=L+i*bw+1,w=Math.max(2,bw-2),h=ih*(d.value/max),yy=T+ih-h,r=Math.min(4,w/2,h);
+  if(h>0)s+=`<path d="M${x},${T+ih}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+w-r}Q${x+w},${yy} ${x+w},${yy+r}V${T+ih}Z" fill="#a77bf0"/>`;
+  s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="${esc(d.tip)}"/>`;
+  if(i%every===0)s+=`<text x="${x+w/2}" y="${H-8}" fill="#8f80a6" font-size="10" text-anchor="middle">${d.label.slice(5).replace('-','/')}</text>`});
+ if(refLine){const yy=y(refLine);s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#f2c27b" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${W-R}" y="${yy-5}" fill="#f2c27b" font-size="10" text-anchor="end">yardstick ${fmt(refLine)}</text>`}
+ el.innerHTML=s+'</svg>';
+}
+function copyText(id){const el=$(id);if(!el)return;navigator.clipboard?.writeText(el.innerText).then(()=>alert('Copied.')).catch(()=>alert('Select the text and copy manually.'))}
+
+/* ---------- sample report ---------- */
+function useSample(){
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const camps=[['Reels – Promo Video',1.2,1.7,95,true,1.7],['Carousel – Interests',1.0,1.0,170,false,1.9],['Retargeting – Website Visitors',.6,2.3,60,false,4.2],['Static Offer – Broad',.9,.55,0,false,2.1],['UGC Testimonial – Lookalike',.8,1.4,120,true,1.5]];
+ const head=['Day','Campaign name','Amount spent (PHP)','Impressions','Reach','Link clicks','Results','Result indicator','Landing page views','3-second video plays','ThruPlays','Purchases conversion value'];
+ const lines=[head.join(',')],end=new Date();end.setDate(end.getDate()-1);
+ for(let d=13;d>=0;d--){const day=new Date(end);day.setDate(end.getDate()-d);const ds=toDate(day);
+  camps.forEach(([name,sf,ctr,cpr,video,freq],ci)=>{
+   const spend=500*sf*(.8+rnd()*.4),impr=spend/(110+rnd()*40)*1000,clicks=impr*ctr/100*(.85+rnd()*.3);
+   const drift=ci===1?1+(13-d)*.06:1,res=cpr?Math.round(spend/(cpr*drift)*(.7+rnd()*.6)):0;
+   lines.push([ds,`"${name}"`,spend.toFixed(2),Math.round(impr),Math.round(impr/freq),Math.round(clicks),res,'actions:offsite_conversion.fb_pixel_purchase',Math.round(clicks*(.55+rnd()*.3)),video?Math.round(impr*(.22+rnd()*.15)):0,video?Math.round(impr*.05):0,(res*(700+rnd()*500)).toFixed(2)].join(','))});
+ }
+ stagePending(normalize(parseCSV(lines.join('\n'))),'sample-ads-report.csv');
+}
+
+/* =====================================================
+   COMPETITORS
+   ===================================================== */
+$('searchForm').onsubmit=async e=>{
+ e.preventDefault();const q=$('q').value.trim(),cc=$('qCountry').value,dd=$('qDays').value;if(!q)return;
+ const enc=encodeURIComponent(q);
+ const links=[
+  ['Meta Ad Library','Active Facebook & IG ads, most impressions first',`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${cc}&q=${enc}&search_type=keyword_unordered&media_type=all&sort_data[direction]=desc&sort_data[mode]=total_impressions`],
+  ['TikTok search','Videos about your niche — check view counts',`https://www.tiktok.com/search/video?q=${enc}`],
+  ['TikTok Top Ads','Best-performing TikTok ads in '+cc,`https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en?period=30&region=${cc}&sort_by=like`],
+  ['YouTube (most viewed)','Sorted by view count',`https://www.youtube.com/results?search_query=${enc}&sp=CAM%253D`],
+  ['Facebook videos','Public videos & reels',`https://www.facebook.com/search/videos/?q=${enc}`],
+  ['Instagram','Accounts, reels & tags',`https://www.instagram.com/explore/search/keyword/?q=${enc}`],
+  ['Facebook pages','Competitor pages',`https://www.facebook.com/search/pages/?q=${enc}`],
+  ['Google: viral TikToks','TikToks indexed by Google',`https://www.google.com/search?q=${encodeURIComponent(q+' site:tiktok.com')}`],
+ ];
+ let html=`<div class="section"><h2>Search “${esc(q)}” on each platform</h2><span class="muted small">Opens in a new tab · save winners to your Viral board below</span></div><div class="links">${links.map(l=>`<a class="link" href="${esc(l[2])}" target="_blank" rel="noopener"><b>${l[0]} ↗</b><span>${l[1]}</span></a>`).join('')}</div><div id="ytBox"></div>`;
+ $('searchResults').innerHTML=html;
+ if(!db.settings.ytKey){$('ytBox').innerHTML=`<div class="notice" style="margin-top:14px"><b>Want an automatic ranking of competitors by views?</b> Add a free YouTube API key in <a href="#" onclick="document.querySelector('[data-tab=settings]').click();return false">Settings</a>. The finder will then list the most-viewed videos and channels for “${esc(q)}” right here.</div>`;return}
+ $('searchStatus').textContent='Searching YouTube…';
+ try{const vids=await ytSearch(q,cc,dd);lastYT=vids;renderYT(vids,q);$('searchStatus').textContent=`Found ${vids.length} videos.`}
+ catch(err){$('ytBox').innerHTML=`<div class="notice" style="margin-top:14px">YouTube search failed: ${esc(err.message)}</div>`;$('searchStatus').textContent=''}
+};
+async function ytSearch(q,cc,days){
+ const key=db.settings.ytKey,p=new URLSearchParams({part:'snippet',type:'video',order:'viewCount',maxResults:'30',q,regionCode:cc,key});
+ if(days)p.set('publishedAfter',new Date(Date.now()-days*864e5).toISOString());
+ const s=await fetch('https://www.googleapis.com/youtube/v3/search?'+p).then(r=>r.json());
+ if(s.error)throw Error(s.error.message);
+ const ids=(s.items||[]).map(i=>i.id&&i.id.videoId).filter(Boolean);if(!ids.length)return [];
+ const v=await fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'snippet,statistics',id:ids.join(','),key})).then(r=>r.json());
+ if(v.error)throw Error(v.error.message);
+ return (v.items||[]).map(x=>({id:x.id,title:x.snippet.title,channel:x.snippet.channelTitle,channelId:x.snippet.channelId,posted:x.snippet.publishedAt.slice(0,10),thumb:(x.snippet.thumbnails.medium||x.snippet.thumbnails.default||{}).url,views:n(x.statistics.viewCount),likes:n(x.statistics.likeCount),comments:n(x.statistics.commentCount),url:'https://www.youtube.com/watch?v='+x.id})).sort((a,b)=>b.views-a.views);
+}
+const perDay=p=>p.posted?p.views/Math.max(1,(Date.now()-new Date(p.posted))/864e5):0;
+const engRate=p=>div(n(p.likes)+n(p.comments)+n(p.shares),p.views);
+function renderYT(vids,q){
+ if(!vids.length){$('ytBox').innerHTML='<div class="notice" style="margin-top:14px">No YouTube videos found. Try a broader keyword or a longer time window.</div>';return}
+ const ch={};vids.forEach(v=>{const c=ch[v.channelId]=ch[v.channelId]||{name:v.channel,id:v.channelId,views:0,count:0,best:v};c.views+=v.views;c.count++;if(v.views>c.best.views)c.best=v});
+ const chans=Object.values(ch).sort((a,b)=>b.views-a.views);
+ const med=[...vids].map(v=>v.views).sort((a,b)=>a-b)[Math.floor(vids.length/2)];
+ $('ytBox').innerHTML=`
+ <div class="section"><h2>Top competitors by views · YouTube</h2><span class="muted small">Live data · “${esc(q)}”</span></div>
+ <div class="card tablewrap"><table><tr><th>#</th><th>Channel</th><th class="n">Total views (matching videos)</th><th class="n">Videos</th><th>Most viewed video</th></tr>
+ ${chans.slice(0,15).map((c,i)=>`<tr><td class="rank">${i+1}</td><td><a href="https://www.youtube.com/channel/${esc(c.id)}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a></td><td class="n">${short(c.views)}</td><td class="n">${c.count}</td><td><a href="${esc(c.best.url)}" target="_blank" rel="noopener">${esc(c.best.title)}</a> <span class="muted small">· ${short(c.best.views)}</span></td></tr>`).join('')}</table></div>
+ <div class="section"><h2>Most viewed videos</h2></div>
+ <div class="vids">${vids.slice(0,12).map(v=>`<div class="vid"><a href="${esc(v.url)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy"></a><div class="body"><div class="t">${esc(v.title)}</div><div class="muted small">${esc(v.channel)} · ${fmtDate(v.posted)}</div><div class="small"><b>${short(v.views)}</b> views · ${short(v.likes)} likes · ${pct(engRate(v),1)} eng. ${v.views>=med*3?'<span class="badge b-viral">VIRAL</span>':''}</div><div style="margin-top:auto"><button class="btn sm" onclick="saveYT('${esc(v.id)}',this)">+ Save to board</button></div></div></div>`).join('')}</div>`;
+}
+function saveYT(id,btn){const v=lastYT.find(x=>x.id===id);if(!v)return;if(db.posts.some(p=>p.url===v.url)){btn.textContent='Already saved';return}
+ db.posts.push({id:uid(),url:v.url,account:v.channel,platform:'YouTube',posted:v.posted,views:v.views,likes:v.likes,comments:v.comments,shares:0,notes:v.title,added:new Date().toISOString()});save();renderBoard();btn.textContent='✓ Saved'}
+
+/* viral board */
+function detectPost(url){const u=url.toLowerCase();const platform=/tiktok\./.test(u)?'TikTok':/youtu/.test(u)?'YouTube':/instagram\./.test(u)?'Instagram':/facebook\.|fb\.watch/.test(u)?'Facebook':'Other';
+ const m=url.match(/tiktok\.com\/@([^/?#]+)/i)||url.match(/instagram\.com\/([^/?#]+)/i)||url.match(/facebook\.com\/([^/?#]+)/i);
+ const acct=m&&!['reel','reels','p','watch','share','videos','story.php','permalink.php','groups','profile.php'].includes(m[1].toLowerCase())?decodeURIComponent(m[1]):'';return {platform,acct}}
+$('pUrl').addEventListener('change',e=>{const d=detectPost(e.target.value);$('pPlatform').value=d.platform;if(d.acct&&!$('pAccount').value)$('pAccount').value=d.acct});
+$('postForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));['views','likes','comments','shares'].forEach(k=>x[k]=parseCount(x[k]));
+ if(!x.views){alert('Enter the view count (e.g. 120K).');return}db.posts.push({id:uid(),...x,added:new Date().toISOString()});save();e.target.reset();renderBoard()};
+$('boardFilter').oninput=renderBoard;
+function delPost(id){if(!confirm('Remove this post?'))return;db.posts=db.posts.filter(p=>p.id!==id);save();renderBoard()}
+function renderBoard(){
+ const f=$('boardFilter').value.toLowerCase();
+ const posts=db.posts.filter(p=>!f||[p.account,p.platform,p.notes].join(' ').toLowerCase().includes(f)).sort((a,b)=>b.views-a.views);
+ const all=[...db.posts].map(p=>p.views).sort((a,b)=>a-b),med=all[Math.floor(all.length/2)]||0;
+ const viral=p=>db.posts.length>=3&&p.views>=med*3||engRate(p)>=.08;
+ $('board').innerHTML=posts.length?`<div class="tablewrap"><table><tr><th>#</th><th>Account</th><th>Platform</th><th class="n">Views</th><th class="n">Views/day</th><th class="n">Engagement</th><th>Why it worked</th><th></th></tr>${posts.map((p,i)=>`<tr><td class="rank">${i+1}</td><td><b>${esc(p.account)}</b> ${viral(p)?'<span class="badge b-viral">VIRAL</span>':''}<div class="muted small">${p.posted?fmtDate(p.posted):''}</div></td><td>${esc(p.platform)}</td><td class="n"><b>${short(p.views)}</b></td><td class="n">${p.posted?short(perDay(p)):'—'}</td><td class="n">${p.likes||p.comments||p.shares?pct(engRate(p),1):'—'}</td><td class="small">${esc(p.notes)}</td><td>${p.url?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Open ↗</a> `:''}<button class="btn sm danger" onclick="delPost('${p.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No posts saved yet. Search above, open the platforms, and save the most-viewed posts here.</div>';
+ const acc={};db.posts.forEach(p=>{const a=acc[p.account.toLowerCase()]=acc[p.account.toLowerCase()]||{name:p.account,views:0,count:0,best:p,plats:new Set};a.views+=p.views;a.count++;a.plats.add(p.platform);if(p.views>a.best.views)a.best=p});
+ const lb=Object.values(acc).sort((a,b)=>b.views-a.views);
+ $('leaderboard').innerHTML=lb.length?`<div class="tablewrap"><table style="min-width:0"><tr><th>#</th><th>Competitor</th><th class="n">Total views</th><th class="n">Avg / post</th></tr>${lb.slice(0,10).map((a,i)=>`<tr><td class="rank">${i+1}</td><td><b>${esc(a.name)}</b><div class="muted small">${[...a.plats].join(', ')} · ${a.count} post${a.count>1?'s':''}</div></td><td class="n">${short(a.views)}</td><td class="n">${short(a.views/a.count)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Your competitor ranking appears here.</div>';
+ // insights
+ const I=[];
+ if(db.posts.length>=3){
+  const plat={};db.posts.forEach(p=>{const x=plat[p.platform]=plat[p.platform]||{v:0,c:0};x.v+=p.views;x.c++});
+  const bestPlat=Object.entries(plat).sort((a,b)=>b[1].v/b[1].c-a[1].v/a[1].c)[0];
+  I.push(['Where attention is',`${bestPlat[0]} posts average ${short(bestPlat[1].v/bestPlat[1].c)} views — the highest of your saved posts. Put your next creative test there.`]);
+  if(lb[0])I.push(['Who to study first',`${lb[0].name} leads with ${short(lb[0].views)} total views. Their best post: “${(lb[0].best.notes||lb[0].best.url||'').slice(0,90)}”.`]);
+  const words={};const stop=new Set('the a an and or of to in on for with is it this that my your our we you i at by from be are was'.split(' '));
+  const vp=db.posts.filter(viral);(vp.length>=2?vp:[...db.posts].sort((a,b)=>b.views-a.views).slice(0,3)).forEach(p=>String(p.notes||'').toLowerCase().split(/[^a-z0-9#]+/).filter(w=>w.length>2&&!stop.has(w)).forEach(w=>words[w]=(words[w]||0)+1));
+  const tw=Object.entries(words).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+  if(tw.length)I.push(['Repeating patterns in viral posts',tw.join(', ')+' — turn these into your own version (same idea, your brand, your offer).']);
+  const fresh=db.posts.filter(p=>p.posted&&(Date.now()-new Date(p.posted))/864e5<=14).sort((a,b)=>perDay(b)-perDay(a))[0];
+  if(fresh)I.push(['Trending right now',`${fresh.account} got ${short(perDay(fresh))} views/day on a post from ${fmtDate(fresh.posted)}. Move fast — trends fade in 1–2 weeks.`]);
+  I.push(['How to use this','Don\'t copy. Borrow the hook or format, run it as an ad test, and compare its CTR & cost per result in your next Ad Report.']);
+ }
+ $('boardInsights').innerHTML=I.length?I.map(x=>`<div class="act info"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join(''):'<div class="muted">Save at least 3 posts to see patterns.</div>';
+}
+
+/* =====================================================
+   SETTINGS & BACKUP
+   ===================================================== */
+function fillSettings(){const f=$('setForm');Object.entries(db.settings).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??''});renderDerived()}
+function renderDerived(){const S=settingsNums();$('derived').innerHTML=S.aov&&S.margin?`Break-even ROAS: <b>${S.beRoas.toFixed(2)}x</b> · Max cost per sale: <b>${peso(S.aov*S.margin)}</b>${S.close?` · Max cost per lead/chat: <b>${peso(S.aov*S.margin*S.close)}</b>`:''}${n(db.settings.targetCpr)?` · Using your target: <b>${peso(db.settings.targetCpr)}</b> per result`:''}`:'Enter order value + margin to see your break-even numbers.'}
+$('setForm').onsubmit=e=>{e.preventDefault();db.settings={...db.settings,...Object.fromEntries(new FormData(e.target))};save();renderDerived();$('setMsg').textContent='Saved ✓';setTimeout(()=>$('setMsg').textContent='',2000);if(current)showReport(current.id)};
+function exportBackup(){const a=document.createElement('a'),settings={...db.settings,ytKey:''};a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'jecos',version:2,data:{...db,settings}},null,1)],{type:'application/json'}));a.download='jecos-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+$('restoreIn').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text()),d=x.data||x;if(!Array.isArray(d.reports)||!Array.isArray(d.posts))throw Error('This is not a JECO\'S v2 backup file.');if(confirm('Replace current data with this backup?')){const key=db.settings.ytKey;db={...fresh(),...d,settings:{...fresh().settings,...d.settings}};if(!db.settings.ytKey)db.settings.ytKey=key;save();init()}}catch(err){alert(err.message)}e.target.value=''};
+function resetAll(){if(confirm('Delete ALL reports, saved posts and settings from this browser?')){db=fresh();save();$('analysis').innerHTML='';init()}}
+
+function init(){fillSettings();renderPicker();renderBoard();const first=$('reportSel').value;if(first)showReport(first)}
+init();
+</script>
+</body></html>

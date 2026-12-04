@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="190" viewBox="0 0 620 190">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e040ff"/><stop offset=".55" stop-color="#9a35ff"/><stop offset="1" stop-color="#6e4dff"/></linearGradient></defs>
+<rect width="620" height="190" rx="20" fill="#10091d"/>
+<path d="M142 24h78l-47 112c-15 36-42 46-76 37l17-42c13 4 22 0 28-13l8-18H92z" fill="url(#g)"/>
+<text x="240" y="89" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="58" font-weight="800" letter-spacing="-2">JECO'S</text>
+<text x="243" y="139" fill="#d8c5ff" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" letter-spacing="3">MARKETING SYSTEM</text>
+<rect x="243" y="151" width="330" height="5" rx="2.5" fill="url(#g)"/>
+</svg>
