@@ -67,6 +67,23 @@ th{color:#b9a7cf;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;f
 .vid .t{font-weight:650;font-size:13px;line-height:1.3}
 .rank{font-weight:800;color:var(--accent);width:28px}
 .hidden{display:none!important}
+/* creative optimizer */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#100a19;border:1px solid #49335e;border-radius:10px;padding:4px}
+.seg label{cursor:pointer}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:9px;border-radius:7px;font-weight:650;color:#c8b8da}
+.seg input:checked+span{background:linear-gradient(135deg,#b78aff,#9255df);color:#170c24}
+#optForm.ecom .lead-only,#optForm:not(.ecom) .ecom-only{display:none}
+.bar{height:10px;background:#2a1d3b;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#9255df,#b78aff);border-radius:6px;transition:width .3s}
+.verdict{border-radius:12px;padding:16px;margin:14px 0;border:1px solid}
+.verdict .big{font-size:24px;font-weight:850;letter-spacing:.5px}
+.v-scale{background:#0f2a20;border-color:#2c6b51;color:var(--good)}.v-keep{background:#14213a;border-color:#34507c;color:var(--info)}
+.v-off{background:#33141a;border-color:#7a2f3a;color:var(--bad)}.v-wait{background:#2a2213;border-color:#6b5522;color:var(--warn)}.v-need{background:#1c1428;border-color:#3a2850;color:var(--muted)}
+.verdict p{color:#e9def6;margin:6px 0 0;font-size:13px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini div{background:#120b1d;border:1px solid #38264c;border-radius:9px;padding:9px}.mini small{display:block;color:var(--muted);font-size:11px}.mini b{font-size:15px}
+.steps{margin:6px 0 0;padding-left:18px;color:#e2d6f0;font-size:13px}.steps li{margin:5px 0}
+details summary::-webkit-details-marker{color:#b78aff}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.links{grid-template-columns:repeat(2,1fr)}.vids{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:850px){.app{display:block}.side{height:auto;position:relative;padding:10px}.brand-logo{height:48px;margin:0 0 8px}.side .hint{display:none}.nav{display:flex;gap:4px;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding:16px}.two,.three{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr 1fr}.span4{grid-column:span 2}}
 @media(max-width:560px){.kpis,.vids,.links{grid-template-columns:1fr 1fr}.vids{grid-template-columns:1fr}}
@@ -77,6 +94,7 @@ th{color:#b9a7cf;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;f
  <img class="brand-logo" src="jecos-marketing-logo.svg" alt="JECO'S Marketing System">
  <nav class="nav">
   <button class="active" data-tab="reports">📊 Ad Reports</button>
+  <button data-tab="opt">🎯 Creative Optimizer</button>
   <button data-tab="comp">🔥 Competitors</button>
   <button data-tab="settings">⚙ Settings</button>
  </nav>
@@ -127,6 +145,53 @@ th{color:#b9a7cf;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;f
  </div>
 
  <div id="analysis"></div>
+</section>
+
+<!-- ================= CREATIVE OPTIMIZER ================= -->
+<section class="view" id="opt">
+ <h1>Creative Optimizer</h1>
+ <div class="muted">Should you scale, keep, or turn off this ad? Enter its numbers and get a clear verdict, with the reason and your next steps.</div>
+ <div class="grid two" style="margin-top:18px;align-items:start">
+  <div class="card">
+   <form id="optForm" autocomplete="off">
+    <div class="seg" id="optType">
+     <label><input type="radio" name="type" value="lead" checked><span>🎯 Leads / Chats</span></label>
+     <label><input type="radio" name="type" value="ecom"><span>🛒 Ecommerce / Sales</span></label>
+    </div>
+    <div class="formgrid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+     <div class="field" style="grid-column:span 2"><label>Ad / creative name</label><input name="name" placeholder="e.g. Reels – Before/After v2"></div>
+     <div class="field"><label>Amount spent (₱) *</label><input name="spend" type="number" min="0" step="any" inputmode="decimal"></div>
+     <div class="field"><label>Number of results *</label><input name="results" type="number" min="0" step="any" inputmode="decimal"></div>
+     <div class="field lead-only" style="grid-column:span 2"><label>Target cost per lead / chat (₱) — your KPI *</label><input name="kpi" type="number" min="0" step="any" placeholder="the most you'll pay for one result"></div>
+     <div class="field ecom-only"><label>Product price (₱) *</label><input name="price" type="number" min="0" step="any"></div>
+     <div class="field ecom-only"><label>Product cost (₱) *</label><input name="cost" type="number" min="0" step="any" placeholder="product + delivery + fees"></div>
+     <div class="field"><label>Daily budget (₱)</label><input name="daily" type="number" min="0" step="any" placeholder="optional"></div>
+     <div class="field"><label>Decision margin (%)</label><input name="th" type="number" min="1" max="80" step="1" value="20"></div>
+    </div>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer;color:#c9b9dc">➕ Diagnostics (optional) — tells you <i>why</i> an ad wins or loses</summary>
+     <div class="formgrid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="field"><label>Impressions</label><input name="impressions" type="number" min="0" step="any"></div>
+      <div class="field"><label>Link clicks</label><input name="clicks" type="number" min="0" step="any"></div>
+      <div class="field"><label>3-second video plays</label><input name="plays" type="number" min="0" step="any"></div>
+      <div class="field"><label>Frequency</label><input name="freq" type="number" min="0" step="any"></div>
+     </div>
+    </details>
+    <div class="row" style="margin-top:14px"><button class="btn primary" type="submit" id="optSaveBtn">Save to tracker</button><button class="btn" type="button" onclick="resetOpt()">Reset</button><span class="muted small" id="optMsg"></span></div>
+   </form>
+  </div>
+  <div class="card" id="optResult"></div>
+ </div>
+
+ <div class="section"><h2>Creative tracker</h2><div class="row"><button class="btn sm" onclick="loadFromReport()">⬇ Load ads from latest report</button><button class="btn sm danger" onclick="clearCreatives()">Clear tracker</button></div></div>
+ <div class="card" id="optSummary" style="margin-bottom:14px"></div>
+ <div class="card tablewrap" id="optTable"></div>
+
+ <div class="section"><h2>How the decision works</h2></div>
+ <div class="grid three">
+  <div class="card"><h3>1 · Set your KPI</h3><p class="muted small">Leads: the most you'll pay per lead or chat. Ecommerce: your profit per sale (price − cost). An ad that costs more than this per result is losing money.</p></div>
+  <div class="card"><h3>2 · Let it spend 3× KPI</h3><p class="muted small">Before that, results are mostly luck. Don't touch the ad. Exception: if it's spent 2× KPI with zero results, it's very likely a loser.</p></div>
+  <div class="card"><h3>3 · Compare cost per result to KPI</h3><p class="muted small"><span class="good">✅ SCALE</span> if it's well below KPI (by your decision margin) · <span style="color:var(--info)">🙂 KEEP</span> if it's close · <span style="color:var(--bad)">❌ TURN OFF</span> if it's well above.</p></div>
+ </div>
 </section>
 
 <!-- ================= COMPETITORS ================= -->
@@ -212,7 +277,7 @@ th{color:#b9a7cf;font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;f
 <script>
 /* ---------- storage ---------- */
 const KEY='jecos_personal_v2';
-const fresh=()=>({reports:[],posts:[],settings:{business:'',aov:'',margin:'',targetCpr:'',closeRate:'',ytKey:''}});
+const fresh=()=>({reports:[],posts:[],creatives:[],settings:{business:'',aov:'',margin:'',targetCpr:'',closeRate:'',ytKey:''}});
 let db=load(),pending=null,current=null,lastYT=[];
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}'),f=fresh();return {...f,...d,settings:{...f.settings,...(d.settings||{})}}}catch(e){return fresh()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Browser storage is full. Download a backup, then delete older reports.')}}
@@ -634,6 +699,129 @@ function renderBoard(){
 }
 
 /* =====================================================
+   CREATIVE OPTIMIZER
+   ===================================================== */
+let optEditId=null;
+const VERD={
+ scale:['v-scale','✅ SCALE IT','b-scale','SCALE'],keep:['v-keep','🙂 KEEP RUNNING','b-keep','KEEP'],
+ off:['v-off','❌ TURN IT OFF','b-pause','TURN OFF'],wait:['v-wait','⏳ WAIT — NEED MORE DATA','b-fix','WAIT'],need:['v-need','Enter the numbers','b-early','—']
+};
+function optRead(){const f=$('optForm'),x=Object.fromEntries(new FormData(f));return x}
+function evaluateCreative(c){
+ const lead=c.type!=='ecom',spend=n(c.spend),res=n(c.results),th=Math.min(.8,Math.max(.01,n(c.th||20)/100));
+ const kpi=lead?n(c.kpi):n(c.price)-n(c.cost);
+ const o={lead,spend,res,th,kpi,cpr:res?spend/res:0,need3:kpi*3,ready:0,verdict:'need',head:'',why:'',todo:[],strat:[],diag:[],conf:'',flag:''};
+ if(!lead&&n(c.price)&&n(c.cost)>=n(c.price)){o.head='Product cost is higher than price';o.why='You lose money on every sale before ads. Fix pricing first.';return o}
+ if(!kpi||!spend&&!res){o.head='Enter spend, results and your KPI';o.why=lead?'KPI = the most you can pay for one lead or chat.':'KPI = profit per product (price − cost).';return o}
+ o.ready=Math.min(1,spend/o.need3);
+ o.conf=res>=10?'High':res>=4?'Medium':'Low';
+ o.vsKpi=res?o.cpr/kpi-1:null;
+ const left=Math.max(0,o.need3-spend),dl=n(c.daily);
+ if(spend<o.need3){
+  o.verdict='wait';
+  o.head=`Let it spend ${peso0(left)} more before deciding`;
+  o.why=`It has spent ${pct(o.ready,0)} of the ${peso0(o.need3)} (3× KPI) needed for a reliable verdict${dl?` — about ${Math.ceil(left/dl)} more day(s) at ${peso0(dl)}/day`:''}.`;
+  if(!res&&spend>=kpi*2){o.flag='bad';o.why+=` Warning: ${peso0(spend)} spent with zero results — it's trending toward TURN OFF.`;
+   o.todo=['If you have a better creative ready, it\'s OK to cut this one early.','Otherwise let it finish, then decide.','Check the ad is actually delivering and the link/form works.']}
+  else if(res&&o.cpr<=kpi*(1-th)){o.flag='good';o.why+=` Early signal is positive: ${peso(o.cpr)} per result vs KPI ${peso(kpi)}.`;
+   o.todo=['Don\'t edit the ad, budget or audience yet — it resets learning.','Prepare 2–3 variations of this creative so you can scale fast once it\'s confirmed.']}
+  else o.todo=['Don\'t touch it — no edits to budget, audience or creative.','Come back when spend reaches '+peso0(o.need3)+'.','Meanwhile, prepare your next creative to test.'];
+ }else if(!res||o.cpr>kpi*(1+th)){
+  o.verdict='off';
+  o.head=res?`Costs ${pct(o.vsKpi,0)} more than your KPI`:`${peso0(spend)} spent with zero results`;
+  o.why=res?`${peso(o.cpr)} per result vs your KPI of ${peso(kpi)}. ${lead?'Every lead costs more than it\'s worth.':'Each sale loses '+peso(o.cpr-kpi)+' after product cost.'}`:'It had a fair chance (3× KPI) and produced nothing.';
+  o.todo=['Turn this ad off today.','Don\'t delete it — keep it for reference and learnings.','Move its budget to your SCALE / KEEP ads.'];
+  o.strat=['Read the diagnostics below to see which part failed — fix that part in the next version, not everything.','Relaunch the idea with a new hook (first 3 seconds / headline) before giving up on the offer.','Test a different angle: price-first, testimonial, before/after, problem → solution.'];
+ }else if(o.cpr<=kpi*(1-th)){
+  o.verdict='scale';
+  o.head=`${pct(-o.vsKpi,0)} cheaper than your KPI — a winner`;
+  o.why=`${peso(o.cpr)} per result vs KPI ${peso(kpi)}.${!lead?' Profit ≈ '+peso(kpi-o.cpr)+' per sale after ad cost.':''}`;
+  const nb=dl?dl*1.2:0;
+  o.todo=[dl?`Raise daily budget 20%: ${peso0(dl)} → ${peso0(nb)}. Repeat every 2–3 days while cost/result stays under ${peso0(kpi)}.`:'Raise its budget 20% every 2–3 days while cost/result stays under '+peso0(kpi)+'.','Don\'t edit the ad itself — copy it instead.','Stop increasing if cost/result rises above KPI for 3 days in a row.'];
+  o.strat=['Make 3 variations of this winner: same hook, new visuals / same visuals, new hook / new caption.','Duplicate it into a new audience (broad, lookalike, or Advantage+) to find more buyers.','Use it as a template: note the hook, format and offer in your Viral board notes.'];
+ }else{
+  o.verdict='keep';
+  o.head='Around your KPI — profitable, not a breakout';
+  o.why=`${peso(o.cpr)} per result vs KPI ${peso(kpi)} (within ±${pct(th,0)}).`;
+  o.todo=['Keep it running without edits.','Don\'t raise the budget yet.','Re-check after another 3× KPI of spend.'];
+  o.strat=['Test one new variation against it — new hook or thumbnail only.','Watch frequency: above 3, refresh the creative.','If cost/result creeps above KPI, it becomes a TURN OFF.'];
+ }
+ if(res&&res<4&&o.verdict!=='wait')o.why+=` Note: only ${num(res)} result(s), so confidence is low — double-check next week.`;
+ // diagnostics
+ const im=n(c.impressions),cl=n(c.clicks),pl=n(c.plays),fq=n(c.freq);
+ if(im){const ctr=cl/im,cpm=spend/im*1000;o.ctr=ctr;o.cpm=cpm;
+  if(cl)o.diag.push(ctr<.008?['bad',`CTR ${pct(ctr)} — low. People scroll past. Fix the hook, first line, or thumbnail.`]:ctr>=.015?['good',`CTR ${pct(ctr)} — strong. The creative grabs attention.`]:['ok',`CTR ${pct(ctr)} — average.`]);
+  if(pl){const h=pl/im;o.diag.push(h<.25?['bad',`Hook rate ${pct(h,0)} — weak. Start with movement, text on screen, or the result first.`]:h>=.35?['good',`Hook rate ${pct(h,0)} — strong first 3 seconds.`]:['ok',`Hook rate ${pct(h,0)} — average.`])}
+  o.diag.push(['ok',`CPM ${peso(cpm)} — cost to show the ad 1,000 times. If it's much higher than your other ads, the audience may be too narrow.`]);
+ }
+ if(cl&&res){const cvr=res/cl;o.diag.push(cvr<(lead?.05:.015)?['bad',`Click → result ${pct(cvr)} — low. The ad works, but the page/form/offer loses people.`]:['good',`Click → result ${pct(cvr)} — healthy after-click experience.`])}
+ if(fq)o.diag.push(fq>=3?['bad',`Frequency ${fq.toFixed(1)} — the same people see it too often. Refresh creative or widen audience.`]:['good',`Frequency ${fq.toFixed(1)} — fine.`]);
+ return o;
+}
+function renderOptResult(){
+ const c=optRead();$('optForm').classList.toggle('ecom',c.type==='ecom');
+ const o=evaluateCreative(c),v=VERD[o.verdict];
+ const kpiLabel=o.lead?'KPI (max cost / result)':'KPI (profit / product)';
+ let h=`<div class="row" style="justify-content:space-between"><div class="muted small">DATA READINESS</div><div class="small"><b>${pct(o.ready,0)}</b>${o.kpi?` of ${peso0(o.need3)}`:''}</div></div>
+ <div class="bar"><i style="width:${o.ready*100}%"></i></div><div class="muted small">Fills as spend reaches 3× KPI. At 100% the verdict is reliable.</div>
+ <div class="verdict ${v[0]}"><div class="big">${v[1]}</div><div style="font-weight:700;margin-top:4px">${esc(o.head)}</div>${o.why?`<p>${esc(o.why)}</p>`:''}</div>
+ <div class="mini"><div><small>Cost / result</small><b>${o.res?peso(o.cpr):'—'}</b></div><div><small>${kpiLabel}</small><b>${o.kpi?peso(o.kpi):'—'}</b></div><div><small>vs KPI</small><b class="${o.vsKpi==null?'':o.vsKpi<=0?'good':'warn'}">${o.vsKpi==null?'—':(o.vsKpi>0?'+':'')+pct(o.vsKpi,0)}</b></div>
+ <div><small>3× KPI (test budget)</small><b>${o.kpi?peso0(o.need3):'—'}</b></div><div><small>${o.lead?'Results':'Est. profit after ads'}</small><b>${o.lead?num(o.res):(o.kpi&&o.res?peso0(o.res*o.kpi-o.spend):'—')}</b></div><div><small>Confidence</small><b>${o.conf||'—'}</b></div></div>`;
+ if(o.todo.length)h+=`<h3 style="margin-top:16px">Do this now</h3><ol class="steps">${o.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ if(o.strat.length)h+=`<h3 style="margin-top:14px">Strategy</h3><ul class="steps">${o.strat.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ if(o.diag.length)h+=`<h3 style="margin-top:14px">Why — diagnostics</h3>${o.diag.map(d=>`<div class="act ${d[0]==='bad'?'urgent':d[0]==='good'?'win':'info'}" style="margin:6px 0;padding:8px 12px"><p style="margin:0">${esc(d[1])}</p></div>`).join('')}`;
+ else if(o.verdict!=='need')h+=`<p class="muted small" style="margin-top:14px">Tip: open <b>Diagnostics</b> and add impressions & clicks to learn <i>why</i>.</p>`;
+ $('optResult').innerHTML=h;
+}
+$('optForm').addEventListener('input',renderOptResult);
+$('optForm').onsubmit=e=>{e.preventDefault();const c=optRead();const o=evaluateCreative(c);if(o.verdict==='need'){alert('Enter spend, results and your KPI first.');return}
+ c.name=c.name.trim()||'Creative '+(db.creatives.length+1);
+ if(optEditId){const i=db.creatives.findIndex(x=>x.id===optEditId);if(i>=0)db.creatives[i]={...db.creatives[i],...c,updated:new Date().toISOString()}}
+ else db.creatives.push({id:uid(),...c,added:new Date().toISOString()});
+ save();renderCreatives();$('optMsg').textContent='Saved ✓';setTimeout(()=>$('optMsg').textContent='',1800);resetOpt(true)};
+function optDefaults(){const S=settingsNums(),f=$('optForm');
+ if(!f.elements.kpi.value&&S.maxCpr)f.elements.kpi.value=Math.round(S.maxCpr*100)/100;
+ if(!f.elements.price.value&&S.aov)f.elements.price.value=S.aov;
+ if(!f.elements.cost.value&&S.aov&&S.margin)f.elements.cost.value=Math.round(S.aov*(1-S.margin)*100)/100}
+function resetOpt(keepType){const f=$('optForm'),t=optRead().type;f.reset();if(keepType)f.querySelector(`[name=type][value=${t}]`).checked=true;optEditId=null;$('optSaveBtn').textContent='Save to tracker';optDefaults();renderOptResult()}
+function editCreative(id){const c=db.creatives.find(x=>x.id===id);if(!c)return;const f=$('optForm');f.reset();
+ Object.entries(c).forEach(([k,v])=>{const el=f.elements[k];if(!el)return;if(el instanceof RadioNodeList){f.querySelector(`[name=${k}][value="${v}"]`)?.click()}else el.value=v});
+ optEditId=id;$('optSaveBtn').textContent='Update creative';renderOptResult();window.scrollTo({top:0,behavior:'smooth'})}
+function delCreative(id){if(!confirm('Remove from tracker?'))return;db.creatives=db.creatives.filter(x=>x.id!==id);save();renderCreatives()}
+function clearCreatives(){if(db.creatives.length&&confirm('Clear all creatives from the tracker?')){db.creatives=[];save();renderCreatives()}}
+function loadFromReport(){
+ const r=db.reports.slice().sort((a,b)=>(b.end||'').localeCompare(a.end||''))[0];
+ if(!r){alert('Upload an Ad Report first (Ad Reports tab).');return}
+ const a=analyze(r),S=settingsNums(),isEcom=a.t.purchases>0||a.t.revenue>0;
+ if(!S.maxCpr&&!(S.aov&&S.margin)&&!confirm(`Your KPI isn't set in Settings, so the account average (${peso(a.t.cpr)}) will be used as KPI. Continue?`))return;
+ let added=0;
+ a.ents.forEach(e=>{const base={name:e.name,spend:Math.round(e.spend*100)/100,results:e.conv,impressions:e.impressions,clicks:e.linkClicks,plays:e.video3s||'',freq:e.reach?Math.round(e.freq*100)/100:'',daily:Math.round(e.spend/(a.D||1)),th:20,source:r.name};
+  const c=isEcom&&S.aov&&S.margin?{...base,type:'ecom',price:S.aov,cost:Math.round(S.aov*(1-S.margin)*100)/100}:{...base,type:'lead',kpi:Math.round((S.maxCpr||a.t.cpr)*100)/100};
+  const ex=db.creatives.find(x=>x.name===e.name&&x.source===r.name);
+  if(ex)Object.assign(ex,c);else{db.creatives.push({id:uid(),...c,added:new Date().toISOString()});added++}});
+ save();renderCreatives();alert(`Loaded ${a.ents.length} ${r.level==='ad'?'ads':r.level==='adset'?'ad sets':'campaigns'} from “${r.name}”.${r.level!=='ad'?' Tip: export at the Ads level for true per-creative verdicts.':''}`);
+}
+function renderCreatives(){
+ const list=db.creatives.map(c=>({c,o:evaluateCreative(c)}));
+ const ord={scale:0,keep:1,wait:2,off:3,need:4};list.sort((a,b)=>ord[a.o.verdict]-ord[b.o.verdict]||b.o.spend-a.o.spend);
+ $('optTable').innerHTML=list.length?`<table><tr><th>Creative</th><th>Verdict</th><th class="n">Spend</th><th class="n">Results</th><th class="n">Cost/result</th><th class="n">KPI</th><th class="n">vs KPI</th><th>Readiness</th><th></th></tr>${list.map(({c,o})=>`<tr><td><b>${esc(c.name)}</b><div class="muted small">${c.type==='ecom'?'Ecommerce':'Leads'}${c.source?' · '+esc(c.source):''}</div></td><td><span class="badge ${VERD[o.verdict][2]}">${VERD[o.verdict][3]}</span>${o.flag==='bad'?' <span class="small" style="color:var(--bad)">trending bad</span>':o.flag==='good'?' <span class="small good">looks good</span>':''}</td><td class="n">${peso0(o.spend)}</td><td class="n">${num(o.res)}</td><td class="n">${o.res?peso(o.cpr):'—'}</td><td class="n">${o.kpi?peso(o.kpi):'—'}</td><td class="n">${o.vsKpi==null?'—':(o.vsKpi>0?'+':'')+pct(o.vsKpi,0)}</td><td style="min-width:110px"><div class="bar" style="margin:4px 0"><i style="width:${o.ready*100}%"></i></div><span class="muted small">${pct(o.ready,0)}</span></td><td style="white-space:nowrap"><button class="btn sm" onclick="editCreative('${c.id}')">Open</button> <button class="btn sm danger" onclick="delCreative('${c.id}')">✕</button></td></tr>`).join('')}</table>`:'<div class="empty">No creatives yet. Enter one above and click <b>Save to tracker</b>, or load ads from your latest report.</div>';
+ // portfolio advice
+ const g=v=>list.filter(x=>x.o.verdict===v),sc=g('scale'),kp=g('keep'),of=g('off'),wt=g('wait');
+ if(!list.length){$('optSummary').innerHTML='<div class="muted">Your portfolio advice appears here once you track 2 or more creatives.</div>';return}
+ const offSpendDay=of.reduce((a,x)=>a+n(x.c.daily),0),I=[];
+ I.push(`<div class="row" style="gap:14px"><span class="badge b-scale">${sc.length} SCALE</span><span class="badge b-keep">${kp.length} KEEP</span><span class="badge b-fix">${wt.length} WAIT</span><span class="badge b-pause">${of.length} TURN OFF</span></div>`);
+ const adv=[];
+ if(of.length)adv.push(['urgent',`Turn off ${of.length} creative(s): ${of.slice(0,3).map(x=>'“'+x.c.name+'”').join(', ')}`,offSpendDay?`That frees about ${peso0(offSpendDay)}/day.`:'Move that budget to winners.']);
+ if(sc.length)adv.push(['win',`Put the freed budget on ${sc.slice(0,3).map(x=>'“'+x.c.name+'”').join(', ')}`,'Scale +20% every 2–3 days and build 3 variations of each winner.']);
+ if(!sc.length&&kp.length)adv.push(['improve','No breakout winner yet','Your KEEP ads pay for themselves. Launch 2–3 new hooks to find a winner — creative is the biggest lever.']);
+ if(!sc.length&&!kp.length&&of.length)adv.push(['urgent','Nothing is profitable right now','Pause the losers, then check your offer and landing page before testing new creatives. Look at the Competitors tab for proven hooks.']);
+ if(wt.length)adv.push(['info',`${wt.length} creative(s) still collecting data`,'Leave them alone until readiness reaches 100%.']);
+ const tested=list.filter(x=>x.o.verdict!=='wait'&&x.o.verdict!=='need'),win=tested.length?(sc.length+kp.length)/tested.length:0;
+ if(tested.length>=3)adv.push(['info',`Your hit rate: ${pct(win,0)} of tested creatives are profitable`,win<.2?'Normal for cold traffic, but test more angles (not just new colours) to raise it.':'Healthy. Keep 70% budget on winners, 30% on new tests.']);
+ $('optSummary').innerHTML=I.join('')+adv.map(x=>`<div class="act ${x[0]}"><span class="tag">${{urgent:'ACTION',win:'SCALE',improve:'NEXT',info:'NOTE'}[x[0]]}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('');
+}
+
+/* =====================================================
    SETTINGS & BACKUP
    ===================================================== */
 function fillSettings(){const f=$('setForm');Object.entries(db.settings).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??''});renderDerived()}
@@ -643,7 +831,7 @@ function exportBackup(){const a=document.createElement('a'),settings={...db.sett
 $('restoreIn').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text()),d=x.data||x;if(!Array.isArray(d.reports)||!Array.isArray(d.posts))throw Error('This is not a JECO\'S v2 backup file.');if(confirm('Replace current data with this backup?')){const key=db.settings.ytKey;db={...fresh(),...d,settings:{...fresh().settings,...d.settings}};if(!db.settings.ytKey)db.settings.ytKey=key;save();init()}}catch(err){alert(err.message)}e.target.value=''};
 function resetAll(){if(confirm('Delete ALL reports, saved posts and settings from this browser?')){db=fresh();save();$('analysis').innerHTML='';init()}}
 
-function init(){fillSettings();renderPicker();renderBoard();const first=$('reportSel').value;if(first)showReport(first)}
+function init(){if(!Array.isArray(db.creatives))db.creatives=[];fillSettings();renderPicker();renderBoard();resetOpt();renderCreatives();const first=$('reportSel').value;if(first)showReport(first)}
 init();
 </script>
 </body></html>
